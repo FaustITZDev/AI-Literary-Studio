@@ -1,4 +1,4 @@
-import email.utils, http.client, ipaddress, json, re, socket, ssl, threading, time
+import email.utils, http.client, io, ipaddress, json, re, socket, ssl, threading, time
 from urllib.parse import urlsplit,urlunsplit,quote
 from . import errors,storage as st,vault
 
@@ -138,6 +138,48 @@ def checked(cancel):
         raise Cancelled("Generation cancelled; manuscript unchanged.")
 
 
+class _ResponseReader(io.RawIOBase):
+
+    def __init__(self, sock, owner, cancel):
+        self.socket = sock
+        self.owner = owner
+        self.cancel = cancel
+        self.timeout = sock.gettimeout()
+        sock.settimeout(min(.2, self.timeout))
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        deadline = time.monotonic() + self.timeout
+        while True:
+            checked(self.cancel)
+            try:
+                count = self.socket.recv_into(buffer)
+            except TimeoutError:
+                checked(self.cancel)
+                if time.monotonic() >= deadline:
+                    raise
+            else:
+                checked(self.cancel)
+                return count
+
+    def close(self):
+        if not self.closed:
+            try:
+                self.owner.close()
+            finally:
+                super().close()
+
+
+def _cancellable_response(cancel):
+    def response(sock, *args, **kwargs):
+        reply = http.client.HTTPResponse(sock, *args, **kwargs)
+        reply.fp = io.BufferedReader(_ResponseReader(sock, reply.fp, cancel))
+        return reply
+    return response
+
+
 def _require_complete(reason):
     if isinstance(reason,str) and reason.casefold() in {
         "length","max_tokens","model_length","max_output_tokens","truncated","alternative_status_truncated",
@@ -203,13 +245,17 @@ def fetch(p,req,*,stream=False,on_chunk=None,cancel=None):
     for attempt in range(2):
         checked(cancel)
         conn=(http.client.HTTPSConnection(u.hostname,u.port,timeout=12,context=ssl.create_default_context()) if u.scheme=="https" else http.client.HTTPConnection(u.hostname,u.port,timeout=12))
+        resp=None
         signal=cancel if isinstance(cancel,CancelSignal) else None
         try:
             conn.connect()
             conn.sock.settimeout(15 if method=="GET" else 120)
             if signal is not None:signal.attach(conn.sock)
             checked(cancel)
-            conn.request(method,u.path.rstrip("/")+suffix,body=payload,headers=h);resp=conn.getresponse()
+            if cancel is not None:
+                conn.response_class = _cancellable_response(cancel)
+            conn.request(method,u.path.rstrip("/")+suffix,body=payload,headers=h)
+            resp=conn.getresponse()
             if (resp.status == 429 or (resp.status == 503 and (p["kind"] in LOCAL or method == "GET"))) and not attempt:
                 delay=retry_delay(resp.getheader("Retry-After"))
                 if delay<=3:
@@ -235,7 +281,10 @@ def fetch(p,req,*,stream=False,on_chunk=None,cancel=None):
             raise errors.ProviderFailure("Provider unavailable or request interrupted. It was not replayed; check connection and billing.","provider_connect") from None
         finally:
             if signal is not None:signal.detach()
-            conn.close()
+            try:
+                if resp is not None:resp.close()
+            finally:
+                conn.close()
 def generate(p,ctx,confirmed,*,on_chunk=None,cancel=None):
     consent(p,confirmed);stream=bool(on_chunk and p["kind"]!="yandex")
     try:

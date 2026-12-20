@@ -26,6 +26,15 @@ class HeldConnection(BaseHTTPRequestHandler):
     def do_POST(self):
         self.rfile.read(int(self.headers["Content-Length"]))
         self.server.requests+=1
+        if getattr(self.server, "partial", False):
+            self.send_response(200)
+            self.send_header("Content-Type","text/event-stream")
+            self.end_headers()
+            self.wfile.write(b'data: {"choices":[')
+            self.wfile.flush()
+            self.server.began.set()
+            self.server.release.wait(8)
+            return
         self.server.began.set()
         self.server.release.wait(8)
         out=json.dumps({"choices":[{"message":{"content":"An eventual reply."},"finish_reason":"stop"}]}).encode()
@@ -174,6 +183,34 @@ class Lifecycle(unittest.TestCase):
         self.assertFalse(s.release.is_set())
         self.assertEqual(1,s.requests)
         self.assertFalse(self.read()["proposals"])
+
+    def test_cancel_during_incomplete_event_even_if_shutdown_does_not_wake_reader(self):
+        server,url=self.transport()
+        server.partial=True
+        with patch.object(providers.CancelSignal, "_abort", return_value=None):
+            job=handle("start_job",self.input(self.local(url)))["job"]
+            self.assertTrue(server.began.wait(TIMEOUT))
+            time.sleep(.3)
+            started=time.monotonic()
+            handle("cancel_job",{"job_id":job["id"]})
+            self.await_state(job["id"],("cancelled",))
+            self.assertLess(time.monotonic()-started,2.0)
+        self.assertEqual(1,server.requests)
+        self.assertFalse(server.release.is_set())
+        self.assertFalse(self.read()["proposals"])
+
+    def test_delayed_headers_do_not_end_a_healthy_request(self):
+        server,url=self.transport()
+        timer=threading.Timer(.55,server.release.set)
+        timer.start()
+        try:
+            result=providers.fetch(providers.get(self.local(url)),("POST","/test",{},{}),
+                                   cancel=providers.CancelSignal())
+            self.assertEqual(result["choices"][0]["message"]["content"],"An eventual reply.")
+            self.assertEqual(server.requests,1)
+        finally:
+            timer.cancel()
+            server.release.set()
 
     def test_provider_truncation_cannot_be_applied_as_a_complete_scene(self):
         original=handle("save_scene",self.editing(text="The complete, approved original.",status="final"))["scene"]

@@ -54,6 +54,19 @@ def removal_manifest(names, macro):
     return '\n'.join([f'!macro {macro} BASE',*(f'  Delete "${{BASE}}{chr(92)}{win(p)}"' for p in sorted(paths)),
                       *(f'  RMDir "${{BASE}}{chr(92)}{win(p)}"' for p in dirs),'!macroend',''])
 
+def installer_defines(stage, output, prefix):
+    paths = {
+        'STUDIO_FILES': stage / '*',
+        'STUDIO_ICON': stage / 'AI Literary Studio.ico',
+        'STUDIO_LICENSE': stage / 'LICENSE',
+        'UNINSTALL_MANIFEST': stage.parent / 'uninstall-files.nsh',
+        'LEGACY_MANIFEST': stage.parent / 'legacy-files.nsh',
+        'OUTPUT': output,
+        'VERSION': VERSION,
+    }
+    return [f'{prefix}{key}={value}' for key, value in paths.items()]
+
+
 def main():
     a=argparse.ArgumentParser(description='Build a relocatable Windows x64 distribution. --runtime uses a verified local archive offline.');a.add_argument('--runtime',type=Path);a.add_argument('--out',type=Path,default=ROOT/'dist');a.add_argument('--stage',type=Path);a.add_argument('--installer',action='store_true');a.add_argument('--makensis',default='makensis');o=a.parse_args()
     if o.runtime:archive=o.runtime.read_bytes()
@@ -109,7 +122,8 @@ raise SystemExit(code)
                 fd, pending=tempfile.mkstemp(prefix='.studio-setup-',suffix='.exe',dir=setup.parent)
                 os.close(fd)
                 try:
-                    subprocess.run([o.makensis,pre+'STAGE='+str(stage.resolve()),pre+'OUTPUT='+pending,pre+'VERSION='+VERSION,str(ROOT/'packaging/windows/setup.nsi')],check=True)
+                    arguments = installer_defines(stage.resolve(), pending, pre)
+                    subprocess.run([o.makensis, *arguments, str(ROOT/'packaging/windows/setup.nsi')], check=True)
                     b=Path(pending).read_bytes()
                     if len(b)<1024**2 or b[:2]!=b'MZ':raise ValueError('Setup output is not a complete PE package.')
                     os.replace(pending,setup)

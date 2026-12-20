@@ -1,4 +1,4 @@
-Unicode True
+﻿Unicode True
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
@@ -18,8 +18,8 @@ VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "FaustITZDev & AI Literary Studio contributors (MIT)"
 
-!define MUI_ICON "${STAGE}/AI Literary Studio.ico"
-!define MUI_UNICON "${STAGE}/AI Literary Studio.ico"
+!define MUI_ICON "${STUDIO_ICON}"
+!define MUI_UNICON "${STUDIO_ICON}"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Studio\AI Literary Studio.exe"
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchStudio
@@ -29,7 +29,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "FaustITZDev & AI Literary Studio co
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Language"
 !define MUI_WELCOMEPAGE_TEXT "Installs this version for the current Windows user. It does not move your projects or keys.$\r$\nУстановка для текущего пользователя Windows. Проекты и ключи остаются в папке данных."
 !insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_LICENSE "${STAGE}/LICENSE"
+!insertmacro MUI_PAGE_LICENSE "${STUDIO_LICENSE}"
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -53,8 +53,8 @@ Var ProgramGuard
 Var StudioData
 Var Candidate
 Var Previous
-!include "${STAGE}/../uninstall-files.nsh"
-!include "${STAGE}/../legacy-files.nsh"
+!include "${UNINSTALL_MANIFEST}"
+!include "${LEGACY_MANIFEST}"
 
 !macro Guard PREFIX
 Function ${PREFIX}AcquireGuard
@@ -153,7 +153,7 @@ Section
   SetOutPath "$Candidate"
   SetOverwrite on
   ClearErrors
-  File /r "${STAGE}/*"
+  File /r "${STUDIO_FILES}"
   IfErrors clearCandidate
   WriteUninstaller "$Candidate\Uninstall.exe"
   IfErrors clearCandidate

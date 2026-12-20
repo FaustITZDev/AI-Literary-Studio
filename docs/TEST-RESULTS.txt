@@ -5,7 +5,7 @@ AI Literary Studio 1.4.0 RC2
 Сетевые сценарии ограничены 127.0.0.1. Облачные ответы подменены локальными данными.
 
 Исходники с комментариями и без них
-  python -m unittest discover -s tests        49 пройдено
+  python -m unittest discover -s tests        50 пройдено
   python -m unittest discover -s tests_core  109 пройдено, 1 пропущен
   Пропуск связан с отсутствием пользовательского сеанса Windows для DPAPI.
   Проверены синтаксис JavaScript, эквивалентность Python после удаления комментариев,

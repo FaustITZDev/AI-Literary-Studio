@@ -6,6 +6,7 @@ jobs:
   source-tests:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-2022, ubuntu-24.04]
         python: ['3.11', '3.14']
@@ -22,6 +23,7 @@ jobs:
     needs: source-tests
     runs-on: ${{ matrix.runner }}
     strategy:
+      fail-fast: false
       matrix:
         runner: [windows-2022, windows-2025]
     steps:
@@ -29,14 +31,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
+      - name: Prepare NSIS 3 on the Windows runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          if (-not (Test-Path -LiteralPath $nsis)) {
+            choco install nsis --version=3.11 --yes --no-progress --limit-output
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (-not (Test-Path -LiteralPath $nsis)) { $nsis = (Get-Command makensis.exe -ErrorAction Stop).Source }
+          & $nsis /VERSION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "STUDIO_NSIS=$nsis" >> $env:GITHUB_ENV
       - name: Build Windows distributions
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $nsis = (Get-Command makensis.exe -ErrorAction SilentlyContinue).Source
-          if (-not $nsis) { $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
-          if (-not (Test-Path $nsis)) { throw 'NSIS 3 is required.' }
-          python scripts/build_windows.py --out dist --installer --makensis "$nsis"
+          python scripts/build_windows.py --out dist --installer --makensis "$env:STUDIO_NSIS"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/build_source.py --out dist
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -50,4 +62,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: AI-Literary-Studio-windows-x64-${{ matrix.runner }}
+          if-no-files-found: error
           path: dist/*

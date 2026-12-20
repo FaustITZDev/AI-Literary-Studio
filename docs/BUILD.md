@@ -1,6 +1,6 @@
 # Build, verify and release
 
-**AI Literary Studio 1.4.0 RC1** targets Windows 10 and 11 x64. These source archives carry no assembled installer.
+**AI Literary Studio 1.4.0 RC2** targets Windows 10 and 11 x64. These source archives carry no assembled installer.
 From an extracted source folder with Python 3.11+ (sqlite3, ssl, ctypes and standard library):
 
 ```console

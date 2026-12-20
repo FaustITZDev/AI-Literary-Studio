@@ -24,7 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 VERSION = '1.4.0'
-RELEASE_CHANNEL = '1.4 RC1'
+RELEASE_CHANNEL = '1.4 RC2'
 ROOT = Path(__file__).resolve().parent
 FILES = {'/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/i18n.js': 'i18n.js',
          '/studio.js': 'studio.js', '/tools.js': 'tools.js', '/workspace.js': 'workspace.js',
@@ -455,7 +455,11 @@ class StudioServer(ThreadingHTTPServer):
         return {'ok': True}
 
     def request_exit(self, own_view):
-        with self.guard:
+        with self.lifecycle:
+            if self.work_in_flight:
+                self.lifecycle.wait_for(lambda: not self.work_in_flight or self.closing, timeout=.35)
+            if self.closing:
+                raise ShellError(409, 'closing')
             self.housekeeping(time.monotonic())
             own_view = own_view if isinstance(own_view, str) else None
             other_views = set(self.views) - {own_view}

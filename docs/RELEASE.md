@@ -1,16 +1,18 @@
-# AI Literary Studio 1.4.0 RC1
+# AI Literary Studio 1.4.0 RC2
 
 Автор программы **FaustITZDev** · [Telegram](https://t.me/FaustITZDevlog) · [YouTube](https://www.youtube.com/@FaustITZDev)
 
-В репозитории размещены открытые исходники. Для самостоятельной сборки нужен Python 3.11 или новее. Готовые пакеты Windows содержат встроенную среду выполнения. Версия 1.4.0 RC1 предназначена для проверки перед стабильным выпуском.
+В репозитории размещены открытые исходники. Для самостоятельной сборки нужен Python 3.11 или новее. Готовые пакеты Windows содержат встроенную среду выполнения. Версия 1.4.0 RC2 предназначена для проверки перед стабильным выпуском.
 
-[Скачать для Windows x64](https://github.com/FaustITZDev/AI-Literary-Studio/releases/tag/v1.4.0-rc.1) · [Сверить SHA-256](https://github.com/FaustITZDev/AI-Literary-Studio/releases/download/v1.4.0-rc.1/SHA256SUMS.txt)
+[Скачать для Windows x64](https://github.com/FaustITZDev/AI-Literary-Studio/releases/tag/v1.4.0-rc.2) · [Сверить SHA-256](https://github.com/FaustITZDev/AI-Literary-Studio/releases/download/v1.4.0-rc.2/SHA256SUMS.txt)
 
 ## Что проверено
 
 [Результаты](TEST-RESULTS.txt) относятся к локальному окружению Linux. Подключения проверены на тестовых данных и локальном сервере. Реальные облачные аккаунты, качество ответов моделей и тарифы не проверялись.
 
-Файлы программы из portable сверены с исходниками. Содержимое установщика распаковано и сопоставлено с portable. Проверены встроенная среда x64, целостность ZIP и перенос тестовой библиотеки. Эти проверки проводились без запуска установщика Windows.
+Для RC1 файлы программы из portable сверены с исходниками. Содержимое установщика распаковано и сопоставлено с portable. Проверены встроенная среда x64, целостность ZIP и перенос тестовой библиотеки. Эти проверки проводились без запуска установщика Windows.
+
+Проверки RC2 на серверных версиях Windows публикуются в [GitHub Actions](https://github.com/FaustITZDev/AI-Literary-Studio/actions). Проверка на компьютерах с Windows 10 и 11 остаётся отдельным этапом.
 
 ## Перед стабильным выпуском для Windows
 

@@ -91,8 +91,9 @@ def run(app):
             headers={'X-Studio-Session':worker.token}
             with contextlib.closing(http.client.HTTPConnection('127.0.0.1',worker.port,timeout=10)) as c:
                 c.request('GET',ticket['download_url'],headers=headers)
-                response=c.getresponse();assert response.status==200
-                beginning=response.read(1939)
+                with c.getresponse() as response:
+                    assert response.status==200
+                    beginning=response.read(1939)
             tail,partial=worker.download(ticket,offset=len(beginning))
             entire,_=worker.download(ticket)
             assert beginning+tail==entire and len(entire)==ticket['size'] and text in entire.decode('utf-8'), partial

@@ -95,6 +95,22 @@ class Shell(unittest.TestCase):
             with patch('app.threading.Timer') as timer:
                 self.assertEqual(server.request_exit(None),{'ok':True,'stopping':True})
                 timer.return_value.start.assert_called_once()
+    def test_quit_waits_for_last_response_to_finish(self):
+        with StudioServer(lambda a,d:{}) as server:
+            server.work_in_flight=1
+            def finish():
+                with server.lifecycle:
+                    server.work_in_flight=0
+                    server.lifecycle.notify_all()
+            release=threading.Timer(.05,finish)
+            release.start()
+            try:
+                with patch('app.threading.Timer') as timer:
+                    self.assertTrue(server.request_exit(None)['stopping'])
+                    timer.return_value.start.assert_called_once()
+            finally:
+                release.join()
+
     def test_core_error_class_is_preserved_without_its_text(self):
         from app import map_error, MESSAGES
         from core.errors import ProviderFailure, DraftChanged

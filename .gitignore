@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+dist/
+build/
+qa-images/
+Studio Library/
+credentials/
+projects/
+jobs/
+*.dpapi
+*.log
+*.sqlite*
+/providers.json
+/preferences.json

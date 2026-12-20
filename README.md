@@ -3,6 +3,7 @@
   <h1>AI Literary Studio</h1>
   <p><strong>Мастерская для тех, кто пишет книги</strong></p>
   <p>Windows 10 и 11 x64 · 1.4.0 RC1 · Русский / English · <a href="LICENSE">MIT</a></p>
+  <p><strong><a href="https://github.com/FaustITZDev/AI-Literary-Studio/releases/download/v1.4.0-rc.1/AI-Literary-Studio-1.4.0-windows-x64-setup.exe">Скачать установщик</a> · <a href="https://github.com/FaustITZDev/AI-Literary-Studio/releases/download/v1.4.0-rc.1/AI-Literary-Studio-1.4.0-windows-x64-portable.zip">Скачать portable</a></strong></p>
   <p><a href="#windows">Запуск на Windows</a> · <a href="docs/GUIDE-RU.md">Руководство автора</a> · <a href="docs/GUIDE-EN.md">English guide</a></p>
 </div>
 
@@ -14,17 +15,18 @@
 </picture>
 
 <a id="windows"></a>
+
 ## Запуск на Windows
 
-Для готовых сборок нужен современный браузер. Python входит в комплект. Выберите вариант в разделе [Releases](../../releases).
+Для готовых сборок нужен современный браузер. Python входит в комплект. В [предварительном выпуске 1.4.0 RC1](https://github.com/FaustITZDev/AI-Literary-Studio/releases/tag/v1.4.0-rc.1) доступны установщик, portable и [контрольные суммы SHA-256](https://github.com/FaustITZDev/AI-Literary-Studio/releases/download/v1.4.0-rc.1/SHA256SUMS.txt).
 
 | Вариант | Как запустить |
 | --- | --- |
-| Установщик · `-setup.exe` | Запустите установщик и откройте AI Literary Studio через меню «Пуск». |
-| Portable · `-portable.zip` | Распакуйте архив целиком. Внутри папки запустите `AI Literary Studio.exe`. |
+| [Установщик EXE](https://github.com/FaustITZDev/AI-Literary-Studio/releases/download/v1.4.0-rc.1/AI-Literary-Studio-1.4.0-windows-x64-setup.exe) | Запустите установщик и откройте AI Literary Studio через меню «Пуск». |
+| [Portable ZIP](https://github.com/FaustITZDev/AI-Literary-Studio/releases/download/v1.4.0-rc.1/AI-Literary-Studio-1.4.0-windows-x64-portable.zip) | Распакуйте архив целиком. Внутри папки запустите `AI Literary Studio.exe`. |
 | Изолированная библиотека | В распакованной portable-версии запустите `Open isolated portable library.cmd`. Книги сохранятся рядом с программой в папке `Studio Library`. |
 
-Обычный запуск portable и установленная версия используют одну библиотеку текущего пользователя. При переходе между компьютерами перенесите резервную копию проекта. Ключи облачных сервисов в неё не входят.
+Обычный запуск portable и установленная версия используют одну библиотеку текущего пользователя. При обновлении сначала сделайте резервную копию проектов. При переходе между компьютерами перенесите резервную копию проекта. Ключи облачных сервисов в неё не входят.
 
 ## Первая глава
 
